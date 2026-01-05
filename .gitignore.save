@@ -1,0 +1,20 @@
+# Entorno
+.env
+
+# Python
+__pycache__/
+*.pyc
+
+# Volúmenes Docker
+volumes/
+
+# SQLite
+*.db
+
+# IDE
+.vscode/
+.idea/
+
+# Docker
+*.log
+

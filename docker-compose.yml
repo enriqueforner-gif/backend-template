@@ -1,0 +1,49 @@
+version: "3.9"
+
+services:
+
+  api:
+    build: .
+    ports:
+      - "${API_PORT}:8000"
+    volumes:
+      - ./app:/app
+      - ./volumes/sqlite:/app/data
+    env_file:
+      - .env
+    restart: unless-stopped
+
+  postgres:
+    image: postgres:15
+    profiles: ["postgres"]
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    volumes:
+      - ./volumes/postgres:/var/lib/postgresql/data
+    ports:
+      - "${POSTGRES_PORT}:5432"
+
+  mysql:
+    image: mysql:8
+    profiles: ["mysql"]
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+    volumes:
+      - ./volumes/mysql:/var/lib/mysql
+    ports:
+      - "${MYSQL_PORT}:3306"
+
+  n8n:
+    image: n8nio/n8n
+    ports:
+      - "${N8N_PORT}:5678"
+    volumes:
+      - ./volumes/n8n:/home/node/.n8n
+    environment:
+      - N8N_BASIC_AUTH_ACTIVE=true
+      - N8N_BASIC_AUTH_USER=${N8N_USER}
+      - N8N_BASIC_AUTH_PASSWORD=${N8N_PASSWORD}
+      - N8N_ENCRYPTION_KEY=${N8N_ENCRYPTION_KEY}
